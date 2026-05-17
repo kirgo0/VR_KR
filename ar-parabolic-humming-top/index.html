@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <!--
+        Mobile-first viewport.
+        viewport-fit=cover     : let the page extend under iPhone notches; we use safe-area-inset in CSS.
+        user-scalable=no       : prevent the user from accidentally pinch-zooming the AR view.
+        maximum-scale=1.0      : same idea, ensures predictable AR layout.
+    -->
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b0d12" />
+
+    <title>AR Parabolic Humming Top</title>
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!--
+        Three.js and AR.js are loaded as classic scripts (UMD builds) because
+        AR.js's THREEx namespace expects a global THREE.
+        We pin specific versions for reproducibility and stability across mobile browsers.
+
+        - Three.js r149 is the last version that ships the legacy AR.js-compatible global build.
+        - AR.js 3.4.x exposes window.THREEx with ArToolkitSource, ArToolkitContext,
+          ArMarkerControls, ArSmoothedControls, etc.
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/three.js/build/ar-threex.js"></script>
+</head>
+
+<body>
+    <!-- Loading overlay shown until the AR engine has initialized. -->
+    <div id="loading-overlay" class="overlay" role="status" aria-live="polite">
+        <div class="overlay-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <h1 class="overlay-title">Initializing AR</h1>
+            <p id="loading-text" class="overlay-text">Preparing camera and marker tracking…</p>
+        </div>
+    </div>
+
+    <!-- Optional "Start AR" button. Some mobile browsers require a user gesture to enable the camera. -->
+    <div id="start-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+        <div class="overlay-card">
+            <h1 class="overlay-title">AR Parabolic Humming Top</h1>
+            <p class="overlay-text">
+                Tap <strong>Start AR</strong> to grant camera access and begin marker tracking.
+            </p>
+            <button id="start-button" class="primary-button" type="button">Start AR</button>
+            <p class="overlay-hint">
+                On iPhone please use Safari with HTTPS. Camera access on iOS requires a secure context.
+            </p>
+        </div>
+    </div>
+
+    <!-- Status panel: small, non-blocking HUD showing AR / marker state. -->
+    <div id="status-panel" class="status-panel" aria-live="polite">
+        <div class="status-row">
+            <span class="status-label">Camera</span>
+            <span id="status-camera" class="status-value">—</span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">AR</span>
+            <span id="status-ar" class="status-value">—</span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">Marker</span>
+            <span id="status-marker" class="status-value">—</span>
+        </div>
+    </div>
+
+    <!-- Help bubble at the bottom for first-time users. -->
+    <div id="help-text" class="help-text">
+        Point the back camera at the printed marker.
+    </div>
+
+    <!-- Error panel (initially hidden). Used for fatal errors only. -->
+    <div id="error-panel" class="error-panel hidden" role="alert">
+        <div class="overlay-card">
+            <h2 class="overlay-title">Something went wrong</h2>
+            <p id="error-text" class="overlay-text">Unknown error.</p>
+            <button id="error-retry" class="primary-button" type="button">Reload</button>
+        </div>
+    </div>
+
+    <!--
+        AR.js will inject its own <video> element into <body> for the camera feed,
+        and Three.js will append its <canvas> to #ar-container.
+        We use a dedicated container so we control z-index and full-viewport sizing.
+    -->
+    <div id="ar-container" class="ar-container"></div>
+
+    <!-- Application entry point. type="module" enables ES modules and import/export. -->
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

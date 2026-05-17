@@ -1,0 +1,310 @@
+/* ==========================================================================
+   AR Parabolic Humming Top - Stylesheet
+   --------------------------------------------------------------------------
+   Mobile-first. The AR camera feed and Three.js canvas must always fill the
+   viewport. UI elements are layered above with safe-area aware padding.
+   ========================================================================== */
+
+/* CSS variables, easy to theme */
+:root {
+    --bg: #0b0d12;
+    --panel-bg: rgba(15, 17, 24, 0.78);
+    --panel-border: rgba(255, 255, 255, 0.10);
+    --text: #f4f6fb;
+    --text-dim: #aab2c5;
+    --accent: #58c4ff;
+    --accent-strong: #2ea7ff;
+    --error: #ff6b6b;
+    --ok: #6bff9e;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    /* Prevent rubber-band scrolling on iOS so the AR view stays anchored. */
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body {
+    position: fixed;
+    inset: 0;
+    touch-action: none;
+}
+
+/* --------------------------------------------------------------------------
+   AR container.
+   AR.js appends its <video> directly to <body>, and we append the Three.js
+   canvas to #ar-container. We force absolute, full-viewport, and a low
+   z-index so UI sits on top.
+   -------------------------------------------------------------------------- */
+.ar-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99;
+    overflow: hidden;
+}
+
+/* AR.js video element + canvas must cover the viewport without distortion.
+   We let AR.js compute the actual width/height (it picks the larger axis
+   to fully cover), and we just make sure positioning is correct. */
+#arjs-video,
+.ar-container canvas {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    object-fit: cover;
+    /* video must sit behind the canvas */
+}
+
+#arjs-video {
+    z-index: 0 !important;
+}
+
+.ar-container canvas {
+    z-index: 1 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Overlays (loading, start, error)
+   -------------------------------------------------------------------------- */
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    background: radial-gradient(ellipse at center,
+            rgba(11, 13, 18, 0.88) 0%,
+            rgba(11, 13, 18, 0.96) 100%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-card {
+    width: 100%;
+    max-width: 360px;
+    padding: 24px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.overlay-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.overlay-text {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-dim);
+}
+
+.overlay-hint {
+    margin: 16px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    opacity: 0.8;
+}
+
+/* --------------------------------------------------------------------------
+   Spinner
+   -------------------------------------------------------------------------- */
+.spinner {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 18px;
+    border: 3px solid rgba(255, 255, 255, 0.12);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.primary-button {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+    color: #06121b;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.2s ease;
+}
+
+.primary-button:active {
+    transform: scale(0.97);
+    opacity: 0.92;
+}
+
+/* --------------------------------------------------------------------------
+   Status panel (top-left HUD)
+   -------------------------------------------------------------------------- */
+.status-panel {
+    position: absolute;
+    top: calc(12px + var(--safe-top));
+    left: calc(12px + var(--safe-left));
+    z-index: 50;
+    min-width: 180px;
+    max-width: 60vw;
+    padding: 10px 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 12px;
+    line-height: 1.35;
+    pointer-events: none;
+}
+
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 0;
+}
+
+.status-label {
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-size: 10px;
+    align-self: center;
+}
+
+.status-value {
+    color: var(--text);
+    font-weight: 500;
+    text-align: right;
+    word-break: break-word;
+}
+
+.status-value.ok {
+    color: var(--ok);
+}
+
+.status-value.warn {
+    color: #ffd479;
+}
+
+.status-value.error {
+    color: var(--error);
+}
+
+/* --------------------------------------------------------------------------
+   Help text (bottom)
+   -------------------------------------------------------------------------- */
+.help-text {
+    position: absolute;
+    bottom: calc(14px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 8px 14px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-dim);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Error panel
+   -------------------------------------------------------------------------- */
+.error-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    background: rgba(11, 13, 18, 0.94);
+}
+
+.error-panel .overlay-title {
+    color: var(--error);
+}
+
+.error-panel.hidden {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Landscape tweaks: shrink the status panel a bit so the AR view stays clear.
+   -------------------------------------------------------------------------- */
+@media (orientation: landscape) and (max-height: 480px) {
+    .status-panel {
+        font-size: 11px;
+        min-width: 160px;
+    }
+
+    .help-text {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2.4s;
+    }
+
+    .primary-button {
+        transition: none;
+    }
+}

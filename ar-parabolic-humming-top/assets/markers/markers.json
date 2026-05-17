@@ -1,0 +1,9 @@
+{
+  "markers": [
+    {
+      "id": "parabolic-top",
+      "name": "Parabolic Top Marker",
+      "patternUrl": "./assets/markers/pattern-parabolic-top.patt"
+    }
+  ]
+}

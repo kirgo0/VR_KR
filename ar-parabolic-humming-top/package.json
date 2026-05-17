@@ -1,0 +1,25 @@
+{
+  "name": "ar-parabolic-humming-top",
+  "version": "1.0.0",
+  "description": "Marker-based WebAR application that renders a dynamically generated Parabolic Humming Top mathematical surface using AR.js + Three.js.",
+  "type": "module",
+  "scripts": {
+    "dev": "http-server -p 8080 -c-1 --cors -a 0.0.0.0",
+    "start": "http-server -p 8080 -c-1 --cors -a 0.0.0.0",
+    "https": "http-server -p 8443 -S -C cert.pem -K key.pem -c-1 --cors -a 0.0.0.0"
+  },
+  "keywords": [
+    "AR",
+    "WebAR",
+    "AR.js",
+    "Three.js",
+    "Parabolic Humming Top",
+    "Surface of revolution",
+    "Laboratory"
+  ],
+  "author": "VR/AR Lab",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
